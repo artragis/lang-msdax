@@ -36,6 +36,7 @@
     "demo:dev": "npm run generate && vite demo",
     "demo:build": "npm run generate && vite build demo",
     "demo:preview": "vite preview demo",
+    "prepublishOnly": "npm run typecheck && npm test",
     "prepare": "npm run build"
   },
   "dependencies": {
