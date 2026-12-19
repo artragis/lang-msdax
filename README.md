@@ -20,7 +20,12 @@ Current scope: **syntax highlighting** (plus folding and indentation for delimit
 - Case-insensitive keywords (`EVALUATE`, `evaluate`, `Evaluate` are equivalent) without breaking identifiers that start with a keyword (`VARIABLE`, `OrderDetails`, ...)
 
 ## Usage
+Just install the package and import the extension:
+```bash
+npm install codemirror-lang-msdax
+```
 
+Then import the extension and use it in your EditorView constructor:
 ```ts
 import {EditorView, basicSetup} from "codemirror"
 import {msdax} from "codemirror-lang-msdax"
@@ -32,7 +37,9 @@ new EditorView({
 })
 ```
 
-The package exports `msdax()` (a `LanguageSupport`) and `MsDaxLanguage` (the `LRLanguage`). Highlighting uses the standard [Lezer highlighting tags](https://lezer.codemirror.net/docs/ref/#highlight.tags), so any CodeMirror theme works; map tags such as `t.keyword`, `t.function(t.variableName)`, `t.propertyName`, `t.namespace`, `t.string`, `t.number` and `t.lineComment` in your `HighlightStyle`.
+The package exports `msdax()` (a `LanguageSupport`) and `MsDaxLanguage` (the `LRLanguage`).
+Highlighting uses the standard [Lezer highlighting tags](https://lezer.codemirror.net/docs/ref/#highlight.tags),
+so any CodeMirror theme work.
 
 ## Development
 
@@ -59,7 +66,9 @@ demo/                Vite demo site (CodeMirror + this plugin), deployed to GitH
 
 ### How the grammar handles keywords
 
-DAX keywords are case-insensitive, which plain Lezer tokens cannot express (and giving keyword tokens precedence over identifiers breaks identifiers that merely *start* with a keyword, e.g. `VARIABLE`). Instead, the grammar declares a single `Identifier` token and an `@external specialize` hook: every identifier read by the tokenizer is passed to `specializeIdent` in `src/tokens.ts`, which returns the term id of the matching keyword token when the lowercased text is a keyword, or `-1` to keep a plain identifier. Keyword term ids are imported from the generated `src/parser.terms.ts`.
+DAX keywords are case-insensitive, which plain Lezer tokens cannot express .
+Instead, the grammar declares a single `Identifier` token and an `@external specialize` hook: every identifier read by the tokenizer is passed to `specializeIdent` in `src/tokens.ts`, which returns the term id of the matching keyword token when the lowercased text is a keyword, or `-1` to keep a plain identifier. 
+Keyword term ids are imported from the generated `src/parser.terms.ts`.
 
 ### Tests
 
