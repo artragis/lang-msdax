@@ -1,0 +1,53 @@
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 32px 16px;
+  background: #21252b;
+  color: #abb2bf;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+header h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  color: #e6e6e6;
+}
+
+header p {
+  margin: 0 0 20px;
+  color: #9aa0ab;
+}
+
+a {
+  color: #61afef;
+}
+
+#editor {
+  border: 1px solid #3e4451;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+#editor .cm-editor {
+  min-height: 420px;
+}
+
+footer {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #5c6370;
+}

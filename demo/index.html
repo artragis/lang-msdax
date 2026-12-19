@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>codemirror-lang-msdax — DAX syntax highlighting demo</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>codemirror-lang-msdax</h1>
+      <p>
+        Syntax highlighting for <strong>DAX</strong> (Data Analysis Expressions),
+        the query language of Power BI / Analysis Services, as a
+        <a href="https://codemirror.net">CodeMirror 6</a> language package.
+        Edit the query below — highlighting updates live.
+      </p>
+    </header>
+    <div id="editor"></div>
+    <footer>
+      <p>
+        Built with <a href="https://lezer.codemirror.net">Lezer</a> ·
+        <a href="https://github.com/artragis/lang-msdax">Source on GitHub</a>
+      </p>
+    </footer>
+  </main>
+  <script type="module" src="dist/main.js" lang="typescript"></script>
+</body>
+</html>

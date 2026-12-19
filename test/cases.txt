@@ -1,41 +1,95 @@
-# Basic
-
-EVALUATE
-   INFO.COLUMNS()
+# simple table ref
+EVALUATE Sales
 ==>
+Query(EvaluateStmt(KwEvaluate,Identifier))
 
-query(EVALUATE,FunctionCall(FunctionNoArg(Identifier)))
-
-
-# Basic2
-
-EVALUATE
-   SELECTCOLUMNS(table1, "toto", [toto])
+# quoted table ref
+EVALUATE 'Sales Order'
 ==>
+Query(EvaluateStmt(KwEvaluate,QuotedName))
 
-query(EVALUATE,FunctionCall(FunctionWithArgs(Identifier,Argument(Identifier),ArgListElement(Argument(String)),ArgListElement(Argument(SemiColumnRef(Identifier))))))
-
-
-# var & multiple calls 1
-
-EVALUATE
-   VAR subtable = SELECTCOLUMNS(FILTER(table1, [col1]), "new field", table1['old'])
-   RETURN FILTER(table2, CONTAINS(subtable['new field'], table2['coll']))
+# function call with args
+EVALUATE FILTER(Sales, [Amount] > 0)
 ==>
-query(EVALUATE,VariableDeclaration(VAR,Identifier,FunctionCall(FunctionWithArgs(Identifier
-,Argument(FunctionCall(FunctionWithArgs(Identifier,Argument(Identifier),ArgListElement(Argument(SemiColumnRef(Identifier)))))),
-ArgListElement(Argument(String)),ArgListElement(Argument(ColumnRefQuote(Identifier,SemiColumnRefQuote)))))),
-ReturnStatement(RETURN,FunctionCall(FunctionWithArgs(Identifier,Argument(Identifier),ArgListElement(Argument(FunctionCall(
-FunctionWithArgs(Identifier,Argument(ColumnRefQuote(Identifier,SemiColumnRefQuote)),ArgListElement(Argument(ColumnRefQuote(Identifier,SemiColumnRefQuote)))))))))))
-# var & multiple calls
+Query(EvaluateStmt(KwEvaluate,FunctionCall(Identifier,Identifier,ColumnRef(BracketName),Greater,Number)))
 
-EVALUATE
-   VAR subtable = SELECTCOLUMNS(FILTER(table1, [col1]), "new field", table1['old field'])
-   RETURN FILTER(table2, CONTAINS(subtable['new field'], table2['coll '' with escape']))
+# qualified column refs
+EVALUATE SUMX(Sales, Sales[Amount] * 'Tax Rate'[Pct])
 ==>
+Query(EvaluateStmt(KwEvaluate,FunctionCall(Identifier,Identifier,ColumnRef(Identifier,BracketName),Times,ColumnRef(QuotedName,BracketName))))
 
-query(EVALUATE,VariableDeclaration(VAR,Identifier,FunctionCall(FunctionWithArgs(Identifier,Argument(FunctionCall(FunctionWithArgs(Identifier,Argument(Identifier)
-,ArgListElement(Argument(SemiColumnRef(Identifier)))))),ArgListElement(Argument(String)),ArgListElement(Argument(ColumnRefQuote(Identifier,SemiColumnRefQuote)))))),
-ReturnStatement(RETURN,FunctionCall(FunctionWithArgs(Identifier,Argument(Identifier),
-ArgListElement(Argument(FunctionCall(FunctionWithArgs(Identifier,Argument(ColumnRefQuote(Identifier,SemiColumnRefQuote)),
-ArgListElement(Argument(ColumnRefQuote(Identifier,SemiColumnRefQuote)))))))))))
+# var return chain
+EVALUATE VAR a = 1 VAR b = 2 RETURN {a + b}
+==>
+Query(EvaluateStmt(KwEvaluate,VarExpr(VarDef(KwVar,Identifier,Equal,Number),VarDef(KwVar,Identifier,Equal,Number),KwReturn,TableConstructor(Identifier,Plus,Identifier))))
+
+# nested var
+EVALUATE VAR a = VAR b = 1 RETURN b RETURN {a}
+==>
+Query(EvaluateStmt(KwEvaluate,VarExpr(VarDef(KwVar,Identifier,Equal,VarExpr(VarDef(KwVar,Identifier,Equal,Number),KwReturn,Identifier)),KwReturn,TableConstructor(Identifier))))
+
+# define measure and order by
+DEFINE MEASURE 'Sales'[Total] = SUM('Sales'[Amount])
+EVALUATE 'Sales' ORDER BY [Total] DESC
+==>
+Query(DefineBlock(KwDefine,DefineMeasure(KwMeasure,ColumnRef(QuotedName,BracketName),Equal,FunctionCall(Identifier,ColumnRef(QuotedName,BracketName)))),EvaluateStmt(KwEvaluate,QuotedName,OrderBy(KwOrder,KwBy,ColumnRef(BracketName),KwDesc)))
+
+# case insensitive keywords
+evaluate var x = 1 return {x}
+==>
+Query(EvaluateStmt(KwEvaluate,VarExpr(VarDef(KwVar,Identifier,Equal,Number),KwReturn,TableConstructor(Identifier))))
+
+# keyword prefix identifier
+EVALUATE VARIABLE
+==>
+Query(EvaluateStmt(KwEvaluate,Identifier))
+
+# in operator
+EVALUATE FILTER('Product', 'Product'[Color] IN {"Red", "Blue"})
+==>
+Query(EvaluateStmt(KwEvaluate,FunctionCall(Identifier,QuotedName,ColumnRef(QuotedName,BracketName),KwIn,TableConstructor(String,String))))
+
+# comments
+// leading
+EVALUATE Sales -- trailing
+==>
+Query(LineComment,EvaluateStmt(KwEvaluate,Identifier),LineComment)
+
+# literals
+EVALUATE {1.5, "a""b", .5}
+==>
+Query(EvaluateStmt(KwEvaluate,TableConstructor(Number,String,Number)))
+
+# topn with desc
+EVALUATE TOPN(100, Sales, [Amount], DESC)
+==>
+Query(EvaluateStmt(KwEvaluate,FunctionCall(Identifier,Number,Identifier,ColumnRef(BracketName),KwDesc)))
+
+# start at parameter
+EVALUATE Sales ORDER BY [X] START AT @p
+==>
+Query(EvaluateStmt(KwEvaluate,Identifier,OrderBy(KwOrder,KwBy,ColumnRef(BracketName),KwStart,KwAt,Parameter)))
+
+# table constructor tuples
+EVALUATE {("A", 1), ("B", 2)}
+==>
+Query(EvaluateStmt(KwEvaluate,TableConstructor(ParenExpr(String,Number),ParenExpr(String,Number))))
+
+# not operator
+EVALUATE FILTER(Sales, NOT [Flag] = TRUE())
+==>
+Query(EvaluateStmt(KwEvaluate,FunctionCall(Identifier,Identifier,KwNot,ColumnRef(BracketName),Equal,FunctionCall(Identifier))))
+
+# logical operators
+EVALUATE FILTER(Sales, [A] = 1 && [B] = 2 || [C] = 3)
+==>
+Query(EvaluateStmt(KwEvaluate,FunctionCall(Identifier,Identifier,ColumnRef(BracketName),Equal,Number,AndOp,ColumnRef(BracketName),Equal,Number,OrOp,ColumnRef(BracketName),Equal,Number)))
+
+# define var table column
+DEFINE
+VAR _y = MIN('Date'[Year])
+TABLE 'T' = FILTER('Product', [Orders] + 0 = 0)
+COLUMN 'T'[Range] = _y & " - " & _y
+EVALUATE 'T'
+==>
+Query(DefineBlock(KwDefine,DefineVar(KwVar,Identifier,Equal,FunctionCall(Identifier,ColumnRef(QuotedName,BracketName))),DefineTable(KwTable,QuotedName,Equal,FunctionCall(Identifier,QuotedName,ColumnRef(BracketName),Plus,Number,Equal,Number)),DefineColumn(KwColumn,ColumnRef(QuotedName,BracketName),Equal,Identifier,ConcatOp,String,ConcatOp,Identifier)),EvaluateStmt(KwEvaluate,QuotedName))

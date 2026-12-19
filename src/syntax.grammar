@@ -1,47 +1,107 @@
-@top query { kw<"EVALUATE"> (fulldefine|FunctionCall) }
-@skip { spaces | LineComment |Operators}
+@top Query { statement* }
 
-kw<term> { @specialize[@name={term}]<Identifier, term> }
+statement { DefineBlock? EvaluateStmt }
 
-fulldefine {VariableDeclaration* ReturnStatement }
+DefineBlock { KwDefine defineItem+ }
+defineItem { DefineMeasure | DefineVar | DefineTable | DefineColumn }
+DefineMeasure { KwMeasure measureRef Equal expr }
+DefineVar { KwVar Identifier Equal expr }
+DefineTable { KwTable tableName Equal expr }
+DefineColumn { KwColumn ColumnRef Equal expr }
 
-expression {
-  String |
-  ColumnRef |
-  ColumnRefQuote |
-  FunctionCall |
-  SemiColumnRef |
-  SemiColumnRefQuote 
+measureRef { ColumnRef | Identifier }
+tableName { QuotedName | Identifier }
+
+EvaluateStmt { KwEvaluate expr OrderBy? }
+OrderBy { KwOrder KwBy orderItem (comma orderItem)* (KwStart KwAt expr (comma expr)*)? }
+orderItem { expr (KwAsc | KwDesc)? }
+
+expr { VarExpr | orExpr }
+VarExpr { VarDef+ KwReturn expr }
+VarDef { KwVar Identifier Equal expr }
+
+orExpr { andExpr (OrOp andExpr)* }
+andExpr { notExpr (AndOp notExpr)* }
+notExpr { KwNot notExpr | comparisonExpr }
+comparisonExpr { concatExpr (compareOp concatExpr)? }
+compareOp { Equal | StrictEqual | NotEqual | Less | Greater | LessEqual | GreaterEqual | KwIn }
+concatExpr { additiveExpr (ConcatOp additiveExpr)* }
+additiveExpr { multiplicativeExpr ((Plus | Minus) multiplicativeExpr)* }
+multiplicativeExpr { unaryExpr ((Times | Divide) unaryExpr)* }
+unaryExpr { (Plus | Minus) unaryExpr | powerExpr }
+powerExpr { primaryExpr (Power unaryExpr)? }
+
+primaryExpr {
+  Number | String | Parameter | QuotedName | Identifier | KwAsc | KwDesc |
+  FunctionCall | ColumnRef | ParenExpr | TableConstructor
 }
 
-VariableDeclaration {kw<"VAR"> Identifier "=" expression 
-}
+FunctionCall { Identifier lparen (expr (comma expr)*)? rparen }
+ColumnRef { (Identifier | QuotedName)? BracketName }
+ParenExpr { lparen expr (comma expr)* rparen }
+TableConstructor { lbrace (expr (comma expr)*)? rbrace }
 
-ReturnStatement {
-  kw<"RETURN"> expression
-}
-
-Operators{Divide | "+" | "-" |"*"}
-
-Argument { Identifier | String | FunctionCall | SemiColumnRef | SemiColumnRefQuote | ColumnRef | ColumnRefQuote  }
-FunctionNoArg { Identifier "()" }
-ArgListElement { "," Argument }
-FunctionWithArgs { Identifier "(" Argument ArgListElement* ")" }
-FunctionCall { FunctionWithArgs | FunctionNoArg }
-
-SemiColumnRef {"[" Identifier "]" }
-SemiColumnRefQuote {"[" colnameQuoted "]" }
-ColumnRef {Identifier SemiColumnRef}
-ColumnRefQuote {Identifier SemiColumnRefQuote }
 @tokens {
-  Identifier { $[a-zA-Z_0-9\.]+ }
+  // Unquoted identifiers: letters, digits, underscore, and dots (for
+  // INFO.* functions). Must not start with a digit.
+  Identifier { (@asciiLetter | "_") (@asciiLetter | @digit | "_" | ".")* }
 
-  colnameQuoted { '\'' (!['] | "''")+ '\'' }
-  String { '"' (!["\\] | "\\\"")* '"' }
-  LineComment { "//" ![\n]* }
-  Divide {"/"}
-  @precedence{LineComment, Divide}
-  spaces { $[ \t\n\r]+ }
+  Number { @digit+ ("." @digit*)? ($[eE] ("+" | "-")? @digit+)? | "." @digit+ ($[eE] ("+" | "-")? @digit+)? }
+
+  // String literal: "..." with "" as an escaped quote.
+  String { "\"" ("\"\"" |!["\n])* "\"" }
+
+  // Quoted table name: '...' with '' as an escaped quote.
+  QuotedName { "'" ("''" | !['\n])* "'" }
+
+  // Bracketed column/measure name: [...] with ]] as an escaped bracket.
+  BracketName { "[" ("]]" |![\]\n])* "]" }
+
+  // XMLA query parameter: @name
+  Parameter { "@" (@asciiLetter | "_") (@asciiLetter | @digit | "_")* }
+
+  // DAX line comments: // and --
+  LineComment { ("//" | "--") ![\n]* }
+
+  spaces { @whitespace+ }
+
+  Plus { "+" }
+  Minus { "-" }
+  Times { "*" }
+  Divide { "/" }
+  Power { "^" }
+  ConcatOp { "&" }
+  AndOp { "&&" }
+  OrOp { "||" }
+  Equal { "=" }
+  StrictEqual { "==" }
+  NotEqual { "<>" }
+  Less { "<" }
+  Greater { ">" }
+  LessEqual { "<=" }
+  GreaterEqual { ">=" }
+
+  // Punctuation, named after their literal character (the Lezer
+  // convention, also used by @lezer/json) so that bracket matching
+  // and highlighting can target them.
+  lparen[@name="("] { "(" }
+  rparen[@name=")"] { ")" }
+  lbrace[@name="{"] { "{" }
+  rbrace[@name="}"] { "}" }
+  comma[@name=","] { "," }
+
+  // Comments must win over the division and minus operators.
+  @precedence { LineComment, Divide, Minus }
 }
 
-@detectDelim
+@skip { spaces | LineComment }
+
+// DAX keywords are case-insensitive, so they cannot be plain tokens
+// (which would also break identifiers that start with a keyword, like
+// "VARIABLE"). Instead, every Identifier token is passed through this
+// external specializer (see src/tokens.ts), which replaces it with the
+// matching keyword token when its lowercased text is a keyword.
+@external specialize {Identifier} specializeIdent from "./tokens" {
+  KwEvaluate, KwDefine, KwMeasure, KwVar, KwReturn, KwTable, KwColumn,
+  KwOrder, KwBy, KwAsc, KwDesc, KwStart, KwAt, KwIn, KwNot
+}
