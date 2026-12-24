@@ -1,14 +1,15 @@
 {
   "name": "codemirror-lang-msdax",
   "version": "0.1.0",
-  "description": "DAX (Data Analysis Expressions) language support for CodeMirror 6: syntax highlighting for Microsoft's DAX query language used in Power BI",
+  "description": "DAX (Data Analysis Expressions) language support for CodeMirror 6: syntax highlighting and built-in function autocompletion for Microsoft's DAX query language used in Power BI",
   "keywords": [
     "codemirror",
     "lezer",
     "dax",
     "powerbi",
     "language",
-    "syntax-highlighting"
+    "syntax-highlighting",
+    "autocompletion"
   ],
   "license": "MIT",
   "repository": {
@@ -40,6 +41,7 @@
     "prepare": "npm run build"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/language": "^6.13.1",
     "@lezer/highlight": "^1.2.5",
     "@lezer/lr": "^1.4.14"

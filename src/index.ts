@@ -4,6 +4,7 @@ import {
   indentNodeProp, foldNodeProp, foldInside, delimitedIndent
 } from "@codemirror/language"
 import {styleTags, tags as t} from "@lezer/highlight"
+import {daxFunctionCompletion} from "./completion"
 
 export const MsDaxLanguage = LRLanguage.define({
   name: "msdax",
@@ -43,7 +44,8 @@ export const MsDaxLanguage = LRLanguage.define({
     ]
   }),
   languageData: {
-    commentTokens: {line: "//"}
+    commentTokens: {line: "//"},
+    autocomplete: daxFunctionCompletion
   }
 })
 
@@ -51,3 +53,10 @@ export const MsDaxLanguage = LRLanguage.define({
 export function msdax(): LanguageSupport {
   return new LanguageSupport(MsDaxLanguage)
 }
+
+export {daxFunctionCompletion} from "./completion"
+export {
+  daxFunctions, daxFunctionNames, daxFunctionIndex, daxCategoryLabels,
+  lookupDaxFunction
+} from "./dax-functions"
+export type {DaxFunctionInfo, DaxFunctionCategory} from "./dax-functions"
