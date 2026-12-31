@@ -73,7 +73,7 @@ so any CodeMirror theme work.
 ```sh
 npm install        # installs deps and builds dist/ (prepare script)
 npm run generate   # compile src/syntax.grammar to src/parser.ts (+ parser.terms.ts)
-npm run build      # generate + bundle dist/ (ESM, CJS, d.ts) with rollup
+npm run build      # generate + bundle dist/ (ESM, CJS, d.ts) with tsdown/Rolldown
 npm test           # build + run the vitest suite
 npm run typecheck  # tsc --noEmit on src/
 npm run lint       # ESLint checks
@@ -82,8 +82,6 @@ npm run format:write # apply Prettier formatting
 npm run demo:dev   # serve the demo site (http://localhost:5173)
 npm run demo:build # build the demo site to demo/dist/
 ```
-
-TypeScript 7 is run through `@typescript/native` (`tsc`). The `typescript` dependency is aliased to `@typescript/typescript6` because `@rollup/plugin-typescript` and `typescript-eslint` still require the TypeScript 6 JavaScript API; `tsc6` remains available for that compatibility compiler.
 
 ### Project layout
 

@@ -19,7 +19,7 @@ Thanks for contributing! `lang-msdax` is a small project: DAX language support f
 | Command | Effect |
 |---|---|
 | `npm run generate` | Regenerate `src/parser.ts` from `src/syntax.grammar` |
-| `npm run build` | Generate + bundle `dist/` (ESM, CJS, d.ts) |
+| `npm run build` | Generate + bundle `dist/` (ESM, CJS, d.ts) with tsdown/Rolldown |
 | `npm test` | Build + run the vitest suite |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | Run ESLint checks |

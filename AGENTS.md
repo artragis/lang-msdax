@@ -8,8 +8,6 @@ Instructions for AI agents (Vibe, Claude Code, Codex, etc.) working on this proj
 built on a Lezer grammar.
 Current scope: **syntax highlighting** (+ folding and indentation for delimited constructs) and **autocompletion of built-in DAX functions**.
 
-
-- Node 22 (see `.nvmrc`), TypeScript 7 via `@typescript/native` (`tsc`), with `@typescript/typescript6` as the compatibility API for `@rollup/plugin-typescript` and `typescript-eslint`, ESM package (`"type": "module"`).
 - Public repository: https://github.com/artragis/lang-msdax — demo deployed to GitHub Pages on every push to `main`.
 
 ## Commands
@@ -17,7 +15,7 @@ Current scope: **syntax highlighting** (+ folding and indentation for delimited 
 | Command | Effect |
 |---|---|
 | `npm run generate` | Compiles `src/syntax.grammar` → `src/parser.ts` + `src/parser.terms.ts` (lezer-generator) |
-| `npm run build` | `generate` + bundles `dist/` (ESM, CJS, d.ts) via rollup |
+| `npm run build` | `generate` + bundles `dist/` (ESM, CJS, d.ts) via tsdown/Rolldown |
 | `npm test` | `build` + full vitest suite |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint checks |
