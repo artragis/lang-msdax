@@ -1,6 +1,6 @@
 {
   "name": "codemirror-lang-msdax",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "DAX (Data Analysis Expressions) language support for CodeMirror 6: syntax highlighting and built-in function autocompletion for Microsoft's DAX query language used in Power BI",
   "keywords": [
     "codemirror",
