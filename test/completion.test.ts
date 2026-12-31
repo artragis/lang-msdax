@@ -3,7 +3,10 @@ import {EditorState} from "@codemirror/state"
 import {CompletionContext, CompletionResult} from "@codemirror/autocomplete"
 import {MsDaxLanguage, daxFunctionCompletion} from "../src/index"
 import {
-  daxFunctions, daxFunctionNames, daxFunctionIndex, daxCategoryLabels,
+  daxFunctions,
+  daxFunctionNames,
+  daxFunctionIndex,
+  daxCategoryLabels,
   lookupDaxFunction
 } from "../src/dax-functions"
 
@@ -86,7 +89,7 @@ describe("daxFunctionCompletion source", () => {
     const result = daxFunctionCompletion(ctx) as CompletionResult
     expect(result).not.toBeNull()
     expect(result!.from).toBe(9) // start of "SU"
-    const labels = result!.options.map(o => o.label)
+    const labels = result!.options.map((o) => o.label)
     expect(labels).toContain("SUM")
     expect(labels).toContain("SUMX")
   })
@@ -111,7 +114,7 @@ describe("daxFunctionCompletion source", () => {
     const ctx = completionContext(doc, doc.length)
     const result = daxFunctionCompletion(ctx) as CompletionResult
     expect(result).not.toBeNull()
-    const labels = result!.options.map(o => o.label)
+    const labels = result!.options.map((o) => o.label)
     expect(labels).toContain("INFO.COLUMNS")
     expect(labels).toContain("INFO.MEASURES")
   })

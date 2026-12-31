@@ -1,33 +1,44 @@
 import {
-  Completion, CompletionContext, CompletionResult, CompletionSection,
-  CompletionSource, ifNotIn, pickedCompletion, snippet
+  Completion,
+  CompletionContext,
+  CompletionResult,
+  CompletionSection,
+  CompletionSource,
+  ifNotIn,
+  pickedCompletion,
+  snippet
 } from "@codemirror/autocomplete"
 import type {EditorView} from "@codemirror/view"
-import {
-  DaxFunctionCategory, daxCategoryLabels, daxFunctions
-} from "./dax-functions"
+import {DaxFunctionCategory, daxCategoryLabels, daxFunctions} from "./dax-functions"
 import {getDaxSignature} from "./dax-signatures"
 
 // Syntax nodes inside which function-name completion must not fire:
 // string literals, comments, bracketed column/measure references,
 // quoted table names and XMLA parameters.
-const NO_COMPLETION_NODES = [
-  "String", "LineComment", "BracketName", "QuotedName", "Parameter"
-]
+const NO_COMPLETION_NODES = ["String", "LineComment", "BracketName", "QuotedName", "Parameter"]
 
 // Categories ordered from most to least commonly used, which drives
 // the section ordering in the completion picker.
 const categoryOrder: readonly DaxFunctionCategory[] = [
-  "aggregation", "filter", "time-intelligence", "table-manipulation",
-  "logical", "text", "date-and-time", "math-and-trig", "statistical",
-  "information", "relationship", "parent-and-child", "financial",
-  "info", "other"
+  "aggregation",
+  "filter",
+  "time-intelligence",
+  "table-manipulation",
+  "logical",
+  "text",
+  "date-and-time",
+  "math-and-trig",
+  "statistical",
+  "information",
+  "relationship",
+  "parent-and-child",
+  "financial",
+  "info",
+  "other"
 ]
 
 const sections = Object.fromEntries(
-  categoryOrder.map((cat, i) =>
-    [cat, {name: daxCategoryLabels[cat], rank: i * 10} as CompletionSection]
-  )
+  categoryOrder.map((cat, i) => [cat, {name: daxCategoryLabels[cat], rank: i * 10} as CompletionSection])
 ) as Record<DaxFunctionCategory, CompletionSection>
 
 // Fallback apply for functions without a known signature: insert the name
@@ -78,7 +89,7 @@ function buildApply(name: string): Completion["apply"] {
 // Pre-built completion options: one per built-in function, grouped into
 // per-category sections. Built once at module load since the data is static.
 // The `detail` shows the documented signature when available.
-const functionOptions: readonly Completion[] = daxFunctions.map(fn => {
+const functionOptions: readonly Completion[] = daxFunctions.map((fn) => {
   const daxSignature = getDaxSignature(fn.name)
   return {
     label: fn.name,
@@ -115,7 +126,4 @@ function completeDaxFunctions(context: CompletionContext): CompletionResult | nu
 /// `autocompletion()` extension (from `@codemirror/autocomplete`, usually
 /// included via `basicSetup`) picks it up automatically in DAX documents.
 /// Matching is case-insensitive, as DAX function names are.
-export const daxFunctionCompletion: CompletionSource = ifNotIn(
-  NO_COMPLETION_NODES,
-  completeDaxFunctions
-)
+export const daxFunctionCompletion: CompletionSource = ifNotIn(NO_COMPLETION_NODES, completeDaxFunctions)

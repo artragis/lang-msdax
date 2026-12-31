@@ -1,7 +1,20 @@
 import type {Stack} from "@lezer/lr"
 import {
-  KwEvaluate, KwDefine, KwMeasure, KwVar, KwReturn, KwTable, KwColumn,
-  KwOrder, KwBy, KwAsc, KwDesc, KwStart, KwAt, KwIn, KwNot
+  KwEvaluate,
+  KwDefine,
+  KwMeasure,
+  KwVar,
+  KwReturn,
+  KwTable,
+  KwColumn,
+  KwOrder,
+  KwBy,
+  KwAsc,
+  KwDesc,
+  KwStart,
+  KwAt,
+  KwIn,
+  KwNot
 } from "./parser.terms"
 
 // DAX keywords are case-insensitive ("EVALUATE", "evaluate" and

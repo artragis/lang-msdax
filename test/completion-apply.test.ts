@@ -3,6 +3,7 @@
 import {describe, expect, it} from "vitest"
 import {EditorView, basicSetup} from "codemirror"
 import {CompletionContext} from "@codemirror/autocomplete"
+import type {Completion} from "@codemirror/autocomplete"
 import {MsDaxLanguage, daxFunctionCompletion} from "../src/index"
 
 // Test the snippet-based `apply` behavior of function completions in a real
@@ -23,7 +24,7 @@ describe("completion apply behavior — snippets (jsdom)", () => {
     const ctx = new CompletionContext(view.state, pos, false)
     const result = daxFunctionCompletion(ctx)
     expect(result).not.toBeNull()
-    const option = result!.options.find(o => o.label === label)
+    const option = result!.options.find((o) => o.label === label)
     expect(option).toBeDefined()
     return {option: option!, from: result!.from}
   }
@@ -38,7 +39,7 @@ describe("completion apply behavior — snippets (jsdom)", () => {
     try {
       const {option, from} = getOption(view, 11, "SUM")
       expect(option.detail).toBe("SUM(<column>)")
-      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      const applyFn = option.apply as (v: EditorView, c: Completion, f: number, t: number) => void
       applyFn(view, option, from, 11)
       expect(view.state.doc.toString()).toBe("EVALUATE SUM(column)")
       // The placeholder "column" is selected, ready to be typed over.
@@ -52,7 +53,7 @@ describe("completion apply behavior — snippets (jsdom)", () => {
     const view = setup("EVALUATE SUM(", 12)
     try {
       const {option, from} = getOption(view, 12, "SUM")
-      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      const applyFn = option.apply as (v: EditorView, c: Completion, f: number, t: number) => void
       applyFn(view, option, from, 12)
       // The existing "(" is consumed; the snippet provides its own parens.
       expect(view.state.doc.toString()).toBe("EVALUATE SUM(column)")
@@ -66,7 +67,7 @@ describe("completion apply behavior — snippets (jsdom)", () => {
     const view = setup("EVALUATE SUM()", 12)
     try {
       const {option, from} = getOption(view, 12, "SUM")
-      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      const applyFn = option.apply as (v: EditorView, c: Completion, f: number, t: number) => void
       applyFn(view, option, from, 12)
       expect(view.state.doc.toString()).toBe("EVALUATE SUM(column)")
       expect(selectedText(view)).toBe("column")
@@ -79,7 +80,7 @@ describe("completion apply behavior — snippets (jsdom)", () => {
     const view = setup("EVALUATE sum", 12)
     try {
       const {option, from} = getOption(view, 12, "SUM")
-      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      const applyFn = option.apply as (v: EditorView, c: Completion, f: number, t: number) => void
       applyFn(view, option, from, 12)
       expect(view.state.doc.toString()).toBe("EVALUATE SUM(column)")
       expect(selectedText(view)).toBe("column")
@@ -93,7 +94,7 @@ describe("completion apply behavior — snippets (jsdom)", () => {
     try {
       const {option, from} = getOption(view, 13, "FILTER")
       expect(option.detail).toBe("FILTER(<table>,<filter>)")
-      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      const applyFn = option.apply as (v: EditorView, c: Completion, f: number, t: number) => void
       applyFn(view, option, from, 13)
       expect(view.state.doc.toString()).toBe("EVALUATE FILTER(table, filter)")
       // First placeholder is selected; Tab would move to "filter".
@@ -107,7 +108,7 @@ describe("completion apply behavior — snippets (jsdom)", () => {
     const view = setup("EVALUATE I", 10)
     try {
       const {option, from} = getOption(view, 10, "IF")
-      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      const applyFn = option.apply as (v: EditorView, c: Completion, f: number, t: number) => void
       applyFn(view, option, from, 10)
       expect(view.state.doc.toString()).toBe("EVALUATE IF(logical_test, value_if_true)")
       expect(selectedText(view)).toBe("logical_test")
@@ -120,7 +121,7 @@ describe("completion apply behavior — snippets (jsdom)", () => {
     const view = setup("EVALUATE P", 10)
     try {
       const {option, from} = getOption(view, 10, "PI")
-      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      const applyFn = option.apply as (v: EditorView, c: Completion, f: number, t: number) => void
       applyFn(view, option, from, 10)
       expect(view.state.doc.toString()).toBe("EVALUATE PI()")
       // Cursor after the closing paren (no placeholder to select).
@@ -136,7 +137,7 @@ describe("completion apply behavior — snippets (jsdom)", () => {
     try {
       const {option, from} = getOption(view, doc.length, "INFO.COLUMNS")
       expect(from).toBe(9)
-      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      const applyFn = option.apply as (v: EditorView, c: Completion, f: number, t: number) => void
       applyFn(view, option, from, doc.length)
       // INFO.COLUMNS has only optional params → plain parens.
       expect(view.state.doc.toString()).toBe("EVALUATE INFO.COLUMNS()")

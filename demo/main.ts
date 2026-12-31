@@ -18,16 +18,19 @@ const daxHighlight = HighlightStyle.define([
   {tag: [t.paren, t.brace, t.separator, t.punctuation], color: "#abb2bf"}
 ])
 
-const editorTheme = EditorView.theme({
-  "&": {backgroundColor: "#282c34", color: "#abb2bf", fontSize: "14px"},
-  ".cm-content": {fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", padding: "12px 0"},
-  ".cm-gutters": {backgroundColor: "#282c34", color: "#5c6370", border: "none"},
-  ".cm-activeLine": {backgroundColor: "#2c313a"},
-  ".cm-activeLineGutter": {backgroundColor: "#2c313a", color: "#abb2bf"},
-  "&.cm-focused": {outline: "none"},
-  ".cm-cursor": {borderLeftColor: "#528bff"},
-  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {backgroundColor: "#3e4451"}
-}, {dark: true})
+const editorTheme = EditorView.theme(
+  {
+    "&": {backgroundColor: "#282c34", color: "#abb2bf", fontSize: "14px"},
+    ".cm-content": {fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", padding: "12px 0"},
+    ".cm-gutters": {backgroundColor: "#282c34", color: "#5c6370", border: "none"},
+    ".cm-activeLine": {backgroundColor: "#2c313a"},
+    ".cm-activeLineGutter": {backgroundColor: "#2c313a", color: "#abb2bf"},
+    "&.cm-focused": {outline: "none"},
+    ".cm-cursor": {borderLeftColor: "#528bff"},
+    ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {backgroundColor: "#3e4451"}
+  },
+  {dark: true}
+)
 
 const sampleQuery = `// Welcome! This query is parsed by the msdax Lezer grammar.
 // Keywords are case-insensitive: try typing "evaluate" in lowercase.
@@ -63,11 +66,5 @@ EVALUATE
 new EditorView({
   parent: document.getElementById("editor")!,
   doc: sampleQuery,
-  extensions: [
-    basicSetup,
-    msdax(),
-    syntaxHighlighting(daxHighlight),
-    editorTheme,
-    EditorView.lineWrapping
-  ]
+  extensions: [basicSetup, msdax(), syntaxHighlighting(daxHighlight), editorTheme, EditorView.lineWrapping]
 })

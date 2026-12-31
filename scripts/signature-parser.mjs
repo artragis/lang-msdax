@@ -37,7 +37,7 @@
  * @returns {ParsedSignature}
  */
 export function parseSignature(raw) {
-  const normalized = raw.replace(/\s+/g, ' ').trim()
+  const normalized = raw.replace(/\s+/g, " ").trim()
 
   const parenMatch = normalized.match(/^([A-Za-z_][A-Za-z0-9_.]*)\s*\((.*)\)$/)
   if (!parenMatch) {
@@ -55,28 +55,31 @@ export function parseSignature(raw) {
   while (i < inner.length) {
     const c = inner[i]
 
-    if (c === '[') {
+    if (c === "[") {
       depth++
       i++
       continue
     }
 
-    if (c === ']') {
+    if (c === "]") {
       const closedDepth = depth
       depth = Math.max(0, depth - 1)
       i++
       const rest = inner.slice(i)
-      if (rest.startsWith('…') || rest.startsWith('...')) {
+      if (rest.startsWith("…") || rest.startsWith("...")) {
         markGroupRepeated(parameters, closedDepth)
-        i += rest.startsWith('…') ? 1 : 3
+        i += rest.startsWith("…") ? 1 : 3
       }
       pendingOr = false
       continue
     }
 
-    if (c === '<') {
-      const closeIdx = inner.indexOf('>', i)
-      if (closeIdx === -1) { i++; continue }
+    if (c === "<") {
+      const closeIdx = inner.indexOf(">", i)
+      if (closeIdx === -1) {
+        i++
+        continue
+      }
       const content = inner.slice(i + 1, closeIdx).trim()
       addParameter(parameters, content, depth > 0, depth, pendingOr)
       pendingOr = false
@@ -84,19 +87,19 @@ export function parseSignature(raw) {
       continue
     }
 
-    if (c === '…' || (c === '.' && inner.slice(i, i + 3) === '...')) {
+    if (c === "…" || (c === "." && inner.slice(i, i + 3) === "...")) {
       markGroupRepeated(parameters, depth)
-      i += c === '…' ? 1 : 3
+      i += c === "…" ? 1 : 3
       continue
     }
 
-    if (c === ',') {
+    if (c === ",") {
       pendingOr = false
       i++
       continue
     }
 
-    if (c === ' ' || c === '\t' || c === '\n') {
+    if (c === " " || c === "\t" || c === "\n") {
       i++
       continue
     }
@@ -105,7 +108,7 @@ export function parseSignature(raw) {
       const wordMatch = inner.slice(i).match(/^[A-Za-z_][A-Za-z0-9_.]*/)
       if (wordMatch) {
         const word = wordMatch[0]
-        if (word.toLowerCase() === 'or') {
+        if (word.toLowerCase() === "or") {
           pendingOr = true
         } else {
           addParameter(parameters, word, depth > 0, depth, pendingOr)
@@ -130,13 +133,19 @@ export function parseSignature(raw) {
  * @param {boolean} asAlternative
  */
 function addParameter(params, content, optional, depth, asAlternative) {
-  const orParts = content.split(/\s+or\s+/i).map(s => s.trim()).filter(s => s.length > 0)
+  const orParts = content
+    .split(/\s+or\s+/i)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
   if (orParts.length === 0) return
 
   const name = cleanParamName(orParts[0])
   if (!name) return
 
-  const alternatives = orParts.slice(1).map(cleanParamName).filter(s => s.length > 0)
+  const alternatives = orParts
+    .slice(1)
+    .map(cleanParamName)
+    .filter((s) => s.length > 0)
 
   // If "or" preceded this param, merge as alternative of the previous param
   // (same depth). Example: "<dates> or <calendar>" → one param "dates" with
@@ -158,9 +167,9 @@ function addParameter(params, content, optional, depth, asAlternative) {
  */
 function cleanParamName(name) {
   return name
-    .replace(/[<>\[\],…]/g, '')
+    .replace(/[<>[\],…]/g, "")
     .trim()
-    .replace(/\s+/g, '_')
+    .replace(/\s+/g, "_")
 }
 
 /**
@@ -181,7 +190,7 @@ function markGroupRepeated(params, groupDepth) {
  * @returns {string[]}
  */
 export function getRequiredParams(sig) {
-  return sig.parameters.filter(p => !p.optional).map(p => p.name)
+  return sig.parameters.filter((p) => !p.optional).map((p) => p.name)
 }
 
 /**
@@ -198,7 +207,7 @@ export function getRequiredParams(sig) {
 export function signatureToSnippet(sig) {
   const params = sig.parameters
   if (params.length === 0) {
-    return sig.functionName + '()'
+    return sig.functionName + "()"
   }
 
   let lastRequiredIdx = -1
@@ -207,15 +216,15 @@ export function signatureToSnippet(sig) {
   }
 
   if (lastRequiredIdx === -1) {
-    return sig.functionName + '()'
+    return sig.functionName + "()"
   }
 
   const placeholders = params
     .slice(0, lastRequiredIdx + 1)
-    .map(p => '${' + sanitizeSnippetField(p.name) + '}')
-    .join(', ')
+    .map((p) => "${" + sanitizeSnippetField(p.name) + "}")
+    .join(", ")
 
-  return sig.functionName + '(' + placeholders + ')'
+  return sig.functionName + "(" + placeholders + ")"
 }
 
 /**
@@ -223,5 +232,5 @@ export function signatureToSnippet(sig) {
  * @returns {string}
  */
 function sanitizeSnippetField(name) {
-  return name.replace(/[}\\$]/g, '').replace(/\s+/g, '_')
+  return name.replace(/[}\\$]/g, "").replace(/\s+/g, "_")
 }

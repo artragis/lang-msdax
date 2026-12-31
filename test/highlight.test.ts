@@ -3,7 +3,7 @@ import {highlightTree, tagHighlighter, tags as t} from "@lezer/highlight"
 import {MsDaxLanguage} from "../src/index"
 
 // Records the (from, to, classes) spans produced by highlighting a tree.
-function highlight(src: string): {from: number, to: number, classes: string}[] {
+function highlight(src: string): {from: number; to: number; classes: string}[] {
   const highlighter = tagHighlighter([
     {tag: t.keyword, class: "kw"},
     {tag: t.definitionKeyword, class: "defkw"},
@@ -23,14 +23,13 @@ function highlight(src: string): {from: number, to: number, classes: string}[] {
     {tag: t.brace, class: "brace"},
     {tag: t.separator, class: "sep"}
   ])
-  const spans: {from: number, to: number, classes: string}[] = []
-  highlightTree(MsDaxLanguage.parser.parse(src), highlighter,
-    (from, to, classes) => spans.push({from, to, classes}))
+  const spans: {from: number; to: number; classes: string}[] = []
+  highlightTree(MsDaxLanguage.parser.parse(src), highlighter, (from, to, classes) => spans.push({from, to, classes}))
   return spans
 }
 
-function classesFor(spans: {from: number, to: number, classes: string}[], from: number, to: number): string {
-  const span = spans.find(s => s.from === from && s.to === to)
+function classesFor(spans: {from: number; to: number; classes: string}[], from: number, to: number): string {
+  const span = spans.find((s) => s.from === from && s.to === to)
   return span ? span.classes : ""
 }
 
@@ -50,15 +49,15 @@ describe("syntax highlighting tags", () => {
   it("styles function names, column refs and operators", () => {
     const src = "EVALUATE FILTER(Sales, [Amount] > 0)"
     const spans = highlight(src)
-    expect(classesFor(spans, 9, 15)).toContain("fn")     // FILTER
-    expect(classesFor(spans, 23, 31)).toContain("prop")  // [Amount]
-    expect(classesFor(spans, 32, 33)).toContain("cmp")   // >
-    expect(classesFor(spans, 34, 35)).toContain("num")   // 0
+    expect(classesFor(spans, 9, 15)).toContain("fn") // FILTER
+    expect(classesFor(spans, 23, 31)).toContain("prop") // [Amount]
+    expect(classesFor(spans, 32, 33)).toContain("cmp") // >
+    expect(classesFor(spans, 34, 35)).toContain("num") // 0
     expect(classesFor(spans, 15, 16)).toContain("paren") // (
   })
 
   it("styles strings, numbers and comments", () => {
-    const src = "// note\nEVALUATE {\"a\", 1.5}"
+    const src = '// note\nEVALUATE {"a", 1.5}'
     const spans = highlight(src)
     expect(classesFor(spans, 0, 7)).toContain("cmt")
     expect(classesFor(spans, 18, 21)).toContain("str")
@@ -69,9 +68,9 @@ describe("syntax highlighting tags", () => {
   it("styles operator keywords (IN, NOT) and logic operators", () => {
     const src = "EVALUATE FILTER(Sales, [A] IN {1} && NOT [B])"
     const spans = highlight(src)
-    expect(classesFor(spans, 27, 29)).toContain("opkw")  // IN
+    expect(classesFor(spans, 27, 29)).toContain("opkw") // IN
     expect(classesFor(spans, 34, 36)).toContain("logic") // &&
-    expect(classesFor(spans, 37, 40)).toContain("opkw")  // NOT
+    expect(classesFor(spans, 37, 40)).toContain("opkw") // NOT
   })
 
   it("styles quoted table names as namespaces", () => {
@@ -80,10 +79,10 @@ describe("syntax highlighting tags", () => {
   })
 
   it("styles arithmetic and concatenation operators", () => {
-    const src = "EVALUATE {[A] + [B] * 2 & \"x\"}"
+    const src = 'EVALUATE {[A] + [B] * 2 & "x"}'
     const spans = highlight(src)
     expect(classesFor(spans, 14, 15)).toContain("arith") // +
     expect(classesFor(spans, 20, 21)).toContain("arith") // *
-    expect(classesFor(spans, 24, 25)).toContain("op")    // &
+    expect(classesFor(spans, 24, 25)).toContain("op") // &
   })
 })

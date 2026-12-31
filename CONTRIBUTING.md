@@ -11,8 +11,8 @@ Thanks for contributing! `lang-msdax` is a small project: DAX language support f
 
 1. Fork the repository and create a branch from `main`.
 2. Make your changes (conventions below).
-3. Run `npm test` and `npm run typecheck` — both must pass locally.
-4. Open a pull request against `main`. CI runs typecheck, tests and the demo build; the demo is deployed to GitHub Pages on pushes to `main`.
+3. Run `npm run lint`, `npm run format`, `npm test` and `npm run typecheck` — all must pass locally.
+4. Open a pull request against `main`. CI runs lint, format, typecheck, tests and the demo build; the demo is deployed to GitHub Pages on pushes to `main`.
 
 ## Useful commands
 
@@ -22,6 +22,9 @@ Thanks for contributing! `lang-msdax` is a small project: DAX language support f
 | `npm run build` | Generate + bundle `dist/` (ESM, CJS, d.ts) |
 | `npm test` | Build + run the vitest suite |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | Run ESLint checks |
+| `npm run format` | Check formatting with Prettier |
+| `npm run format:write` | Apply Prettier formatting |
 | `npm run demo:dev` | Demo server on http://localhost:5173 |
 
 ## Conventions

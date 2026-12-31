@@ -1,7 +1,11 @@
 import {parser} from "./parser"
 import {
-  LRLanguage, LanguageSupport,
-  indentNodeProp, foldNodeProp, foldInside, delimitedIndent
+  LRLanguage,
+  LanguageSupport,
+  indentNodeProp,
+  foldNodeProp,
+  foldInside,
+  delimitedIndent
 } from "@codemirror/language"
 import {styleTags, tags as t} from "@lezer/highlight"
 import {daxFunctionCompletion} from "./completion"
@@ -55,13 +59,13 @@ export function msdax(): LanguageSupport {
 }
 
 export {daxFunctionCompletion} from "./completion"
-export {
-  daxFunctions, daxFunctionNames, daxFunctionIndex, daxCategoryLabels,
-  lookupDaxFunction
-} from "./dax-functions"
+export {daxFunctions, daxFunctionNames, daxFunctionIndex, daxCategoryLabels, lookupDaxFunction} from "./dax-functions"
 export type {DaxFunctionInfo, DaxFunctionCategory} from "./dax-functions"
 export {
-  daxSignatures, daxSignatureIndex, getDaxSignature,
-  DAX_SIGNATURES_EXTRACTION_DATE, getSignatureExtractionDate
+  daxSignatures,
+  daxSignatureIndex,
+  getDaxSignature,
+  DAX_SIGNATURES_EXTRACTION_DATE,
+  getSignatureExtractionDate
 } from "./dax-signatures"
 export type {DaxSignatureInfo, DaxParameterInfo} from "./dax-signatures"

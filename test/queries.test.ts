@@ -7,7 +7,11 @@ const parser = MsDaxLanguage.parser
 
 function nodeNames(tree: Tree): string[] {
   const names: string[] = []
-  tree.iterate({enter: node => { names.push(node.name) }})
+  tree.iterate({
+    enter: (node) => {
+      names.push(node.name)
+    }
+  })
   return names
 }
 
@@ -22,7 +26,7 @@ const queries: {[name: string]: string} = {
   "quoted table": "EVALUATE 'Sales Order'",
   "lowercase keywords": "evaluate sales",
   "mixed case keywords": "Evaluate SALES",
-  "filter": "EVALUATE FILTER(Sales, [Amount] > 0)",
+  filter: "EVALUATE FILTER(Sales, [Amount] > 0)",
   "identifiers starting with a keyword": "EVALUATE VARIABLE\nEVALUATE VarTotal\nEVALUATE OrderDetails\nEVALUATE Orders",
   "INFO functions": "EVALUATE INFO.COLUMNS()\nEVALUATE INFO.VIEW()",
   "var return": "EVALUATE VAR x = 1 RETURN {x}",
@@ -46,7 +50,7 @@ const queries: {[name: string]: string} = {
     "\tMEASURE 'Pick a sales measure'[Orders] = DISTINCTCOUNT('Sales Order'[Sales Order])",
     "\tMEASURE 'Pick a sales measure'[Customers] = CALCULATE(COUNTROWS(Customer), FILTER('Sales', [Orders] > 0))",
     "\tMEASURE 'Pick a sales measure'[Orders per Customer] = DIVIDE([Orders], [Customers], 0)",
-    "EVALUATE SUMMARIZECOLUMNS('Date'[Fiscal Year], \"Orders\", [Orders], \"Customers\", [Customers])"
+    'EVALUATE SUMMARIZECOLUMNS(\'Date\'[Fiscal Year], "Orders", [Orders], "Customers", [Customers])'
   ].join("\n"),
   "order by": "EVALUATE 'Sales Order' ORDER BY 'Sales Order'[Sales Order] ASC",
   "order by multiple columns": "EVALUATE 'Sales Order' ORDER BY 'Sales Order'[A] ASC, 'Sales Order'[B] DESC",
@@ -55,32 +59,34 @@ const queries: {[name: string]: string} = {
   "multiple evaluate statements": "EVALUATE Sales\nEVALUATE 'Product'",
   "table constructor with measure": "EVALUATE {[Total Sales]}",
   "table constructor with function": "EVALUATE {COUNTROWS('Sales')}",
-  "table constructor with tuples": "EVALUATE {(\"A\", 1), (\"B\", 2)}",
-  "in operator": "EVALUATE FILTER('Product', 'Product'[Color] IN {\"Red\", \"Blue\", \"Black\"})",
+  "table constructor with tuples": 'EVALUATE {("A", 1), ("B", 2)}',
+  "in operator": 'EVALUATE FILTER(\'Product\', \'Product\'[Color] IN {"Red", "Blue", "Black"})',
   "not as function": "EVALUATE FILTER('Product', NOT([Discontinued]))",
   "not as operator": "EVALUATE FILTER('Product', NOT [Discontinued] = TRUE())",
-  "logical operators": "EVALUATE FILTER(Sales, ([Region] = \"France\") && ([BikeBuyer] = \"yes\") || [Amount] > 100)",
-  "strict equal": "EVALUATE FILTER(Sales, [Region] == \"USA\")",
-  "not equal": "EVALUATE FILTER(Sales, [Region] <> \"USA\")",
+  "logical operators": 'EVALUATE FILTER(Sales, ([Region] = "France") && ([BikeBuyer] = "yes") || [Amount] > 100)',
+  "strict equal": 'EVALUATE FILTER(Sales, [Region] == "USA")',
+  "not equal": 'EVALUATE FILTER(Sales, [Region] <> "USA")',
   "comparison operators": "EVALUATE FILTER(Sales, [Amount] >= 20000 && [Amount] <= 100)",
   "arithmetic precedence": "EVALUATE {1 + 2 * 3}",
   "power and unary minus": "EVALUATE {-2^2}\nEVALUATE {2^-1}\nEVALUATE {(-2)^2}",
-  "concatenation": "EVALUATE {[Region] & \", \" & [City]}",
+  concatenation: 'EVALUATE {[Region] & ", " & [City]}',
   "topn with asc": "EVALUATE TOPN(100, 'Sales Order', 'Sales Order'[SalesOrderLineKey], ASC)",
   "topn with desc": "EVALUATE TOPN(10, Sales, [Amount], DESC)",
-  "line comments": "// line comment\n-- another comment\nEVALUATE Sales // trailing\nEVALUATE 'Product' -- trailing too",
+  "line comments":
+    "// line comment\n-- another comment\nEVALUATE Sales // trailing\nEVALUATE 'Product' -- trailing too",
   "comment between tokens": "EVALUATE -- comment\nSales",
-  "division": "EVALUATE {10 / 2}",
+  division: "EVALUATE {10 / 2}",
   "division followed by comment": "EVALUATE {10 / 2} // done",
   "minus and unary minus": "EVALUATE {10 - 2}\nEVALUATE {10 - -2}",
-  "string with escaped quote": "EVALUATE {\"a\"\"b\"}",
+  "string with escaped quote": 'EVALUATE {"a""b"}',
   "quoted name with escaped quote": "EVALUATE 'it''s'",
   "bracket name with escaped bracket": "EVALUATE [a]]b]",
-  "numbers": "EVALUATE {1.5}\nEVALUATE {.5}\nEVALUATE {1.}\nEVALUATE {1e10}\nEVALUATE {1.5E-5}\nEVALUATE {42}",
+  numbers: "EVALUATE {1.5}\nEVALUATE {.5}\nEVALUATE {1.}\nEVALUATE {1e10}\nEVALUATE {1.5E-5}\nEVALUATE {42}",
   "column refs": "EVALUATE SUMX(Sales, Sales[Amount] * 'Tax Rate'[Pct] * [Multiplier])",
   "parenthesized expression": "EVALUATE {(5+2)*3}",
   "empty argument list": "EVALUATE {PI()}",
-  "nested functions": "EVALUATE ADDCOLUMNS(FILTER(VALUES('Product'[Category]), [Category] = \"Clothing\"), \"Orders\", [Orders])",
+  "nested functions":
+    'EVALUATE ADDCOLUMNS(FILTER(VALUES(\'Product\'[Category]), [Category] = "Clothing"), "Orders", [Orders])',
   "summarizecolumns from MS docs": [
     "EVALUATE",
     "\tSUMMARIZECOLUMNS(",
@@ -92,12 +98,12 @@ const queries: {[name: string]: string} = {
     "\t\t// Optional filters",
     "\t\tFILTER(",
     "\t\t\tVALUES('Product'[Category]),",
-    "\t\t\t[Category] = \"Clothing\"",
+    '\t\t\t[Category] = "Clothing"',
     "\t\t),",
     "",
     "\t\t// Measures or explicit DAX formulas",
-    "\t\t\"Orders\", [Orders],",
-    "\t\t\"Avg Profit per Order\", DIVIDE(",
+    '\t\t"Orders", [Orders],',
+    '\t\t"Avg Profit per Order", DIVIDE(',
     "\t\t\t[Total Sales Profit],",
     "\t\t\t[Orders]",
     "\t\t)",
@@ -105,11 +111,13 @@ const queries: {[name: string]: string} = {
     "\t// sort",
     "\tORDER BY 'Date'[Month of Year] ASC"
   ].join("\n"),
-  "datatable": "EVALUATE DATATABLE(\"Name\", STRING, \"Age\", INTEGER, {{\"Alice\", 30}, {\"Bob\", 25}})",
-  "row": "EVALUATE ROW(\"A\", 1, \"B\", 2)",
-  "union": "EVALUATE UNION(ROW(\"x\", 1), ROW(\"y\", 2))",
-  "calculate in measure": "DEFINE MEASURE Sales[Total] = CALCULATE(SUM(Sales[Amount]), 'Date'[Year] = 2024)\nEVALUATE {Sales[Total]}",
-  "var in measure body": "DEFINE MEASURE Sales[YoY] = VAR Sales = SUM(Sales[Amount]) VAR SalesLastYear = CALCULATE(SUM(Sales[Amount]), SAMEPERIODLASTYEAR('Date'[Date])) RETURN IF(Sales && SalesLastYear, DIVIDE(Sales - SalesLastYear, SalesLastYear))\nEVALUATE {Sales[YoY]}",
+  datatable: 'EVALUATE DATATABLE("Name", STRING, "Age", INTEGER, {{"Alice", 30}, {"Bob", 25}})',
+  row: 'EVALUATE ROW("A", 1, "B", 2)',
+  union: 'EVALUATE UNION(ROW("x", 1), ROW("y", 2))',
+  "calculate in measure":
+    "DEFINE MEASURE Sales[Total] = CALCULATE(SUM(Sales[Amount]), 'Date'[Year] = 2024)\nEVALUATE {Sales[Total]}",
+  "var in measure body":
+    "DEFINE MEASURE Sales[YoY] = VAR Sales = SUM(Sales[Amount]) VAR SalesLastYear = CALCULATE(SUM(Sales[Amount]), SAMEPERIODLASTYEAR('Date'[Date])) RETURN IF(Sales && SalesLastYear, DIVIDE(Sales - SalesLastYear, SalesLastYear))\nEVALUATE {Sales[YoY]}",
   "blank and true": "EVALUATE FILTER(Sales, [Amount] > BLANK() && [Flag] = TRUE())",
   "deeply nested": "EVALUATE FILTER(FILTER(FILTER(Sales, [A] > 1), [B] < 2), [C] = 3)"
 }
@@ -151,7 +159,7 @@ describe("language structure", () => {
 
   it("produces comment nodes for // and -- comments", () => {
     const names = nodeNames(parse("// a\nEVALUATE Sales -- b"))
-    expect(names.filter(n => n === "LineComment")).toHaveLength(2)
+    expect(names.filter((n) => n === "LineComment")).toHaveLength(2)
   })
 
   it("parses operators with the DAX precedence levels", () => {

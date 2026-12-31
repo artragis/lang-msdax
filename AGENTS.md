@@ -20,6 +20,9 @@ Current scope: **syntax highlighting** (+ folding and indentation for delimited 
 | `npm run build` | `generate` + bundles `dist/` (ESM, CJS, d.ts) via rollup |
 | `npm test` | `build` + full vitest suite |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint checks |
+| `npm run format` | Prettier format check |
+| `npm run format:write` | Apply Prettier formatting |
 | `npm run demo:dev` | Vite demo server (http://localhost:5173) |
 | `npm run demo:build` | Builds the demo into `demo/dist/` |
 

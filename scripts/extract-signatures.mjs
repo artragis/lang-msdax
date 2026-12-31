@@ -15,31 +15,31 @@
 //
 // Cached HTML is stored in the cache dir to make re-runs fast.
 
-import {parseSignature, signatureToSnippet} from './signature-parser.mjs'
-import {mkdirSync, readFileSync, writeFileSync, existsSync} from 'node:fs'
-import {join} from 'node:path'
+import {parseSignature, signatureToSnippet} from "./signature-parser.mjs"
+import {mkdirSync, readFileSync, writeFileSync, existsSync} from "node:fs"
+import {join} from "node:path"
 
-const CACHE_DIR = process.argv.includes('--cache-dir')
-  ? process.argv[process.argv.indexOf('--cache-dir') + 1]
-  : new URL('../.local/dax-signature-cache', import.meta.url).pathname
+const CACHE_DIR = process.argv.includes("--cache-dir")
+  ? process.argv[process.argv.indexOf("--cache-dir") + 1]
+  : new URL("../.local/dax-signature-cache", import.meta.url).pathname
 
-const BASE = 'https://learn.microsoft.com/en-us/dax'
+const BASE = "https://learn.microsoft.com/en-us/dax"
 
 const CATEGORIES = [
-  ['aggregation', 'aggregation-functions-dax'],
-  ['date-and-time', 'date-and-time-functions-dax'],
-  ['filter', 'filter-functions-dax'],
-  ['financial', 'financial-functions-dax'],
-  ['information', 'information-functions-dax'],
-  ['logical', 'logical-functions-dax'],
-  ['math-and-trig', 'math-and-trig-functions-dax'],
-  ['other', 'other-functions-dax'],
-  ['parent-and-child', 'parent-and-child-functions-dax'],
-  ['relationship', 'relationship-functions-dax'],
-  ['statistical', 'statistical-functions-dax'],
-  ['table-manipulation', 'table-manipulation-functions-dax'],
-  ['text', 'text-functions-dax'],
-  ['time-intelligence', 'time-intelligence-functions-dax'],
+  ["aggregation", "aggregation-functions-dax"],
+  ["date-and-time", "date-and-time-functions-dax"],
+  ["filter", "filter-functions-dax"],
+  ["financial", "financial-functions-dax"],
+  ["information", "information-functions-dax"],
+  ["logical", "logical-functions-dax"],
+  ["math-and-trig", "math-and-trig-functions-dax"],
+  ["other", "other-functions-dax"],
+  ["parent-and-child", "parent-and-child-functions-dax"],
+  ["relationship", "relationship-functions-dax"],
+  ["statistical", "statistical-functions-dax"],
+  ["table-manipulation", "table-manipulation-functions-dax"],
+  ["text", "text-functions-dax"],
+  ["time-intelligence", "time-intelligence-functions-dax"]
 ]
 
 mkdirSync(CACHE_DIR, {recursive: true})
@@ -50,11 +50,11 @@ mkdirSync(CACHE_DIR, {recursive: true})
 async function fetchCached(url, cacheKey) {
   const cachePath = join(CACHE_DIR, cacheKey)
   if (existsSync(cachePath)) {
-    return readFileSync(cachePath, 'utf-8')
+    return readFileSync(cachePath, "utf-8")
   }
   const resp = await fetch(url, {
-    headers: {'User-Agent': 'Mozilla/5.0 (compatible; dax-signature-extractor/1.0)'},
-    redirect: 'follow'
+    headers: {"User-Agent": "Mozilla/5.0 (compatible; dax-signature-extractor/1.0)"},
+    redirect: "follow"
   })
   if (!resp.ok) {
     throw new Error(`HTTP ${resp.status} for ${url}`)
@@ -79,13 +79,13 @@ function extractSyntax(html) {
   if (!codeMatch) return null
 
   return codeMatch[1]
-    .replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/&nbsp;/g, ' ')
+    .replace(/&nbsp;/g, " ")
     .trim()
 }
 
@@ -103,10 +103,10 @@ function extractCategoryFunctions(html) {
   let m
   while ((m = linkRe.exec(main)) !== null) {
     const slug = m[1]
-    const rawName = m[2].replace(/<[^>]+>/g, '').trim()
+    const rawName = m[2].replace(/<[^>]+>/g, "").trim()
     // Handle "DISTINCT column" / "DISTINCT table" → "DISTINCT"
-    const name = rawName.split(' ')[0]
-    if (name && !results.some(r => r.name === name)) {
+    const name = rawName.split(" ")[0]
+    if (name && !results.some((r) => r.name === name)) {
       results.push({name, slug})
     }
   }
@@ -127,8 +127,8 @@ function extractInfoFunctions(html) {
   const names = [...new Set(matches)]
   const result = []
   for (const name of names) {
-    if (name === 'INFO.VIEW') {
-      for (const member of ['TABLES', 'MEASURES', 'COLUMNS', 'RELATIONSHIPS']) {
+    if (name === "INFO.VIEW") {
+      for (const member of ["TABLES", "MEASURES", "COLUMNS", "RELATIONSHIPS"]) {
         result.push({
           name: `INFO.VIEW.${member}`,
           slug: `info-view-${member.toLowerCase()}-function-dax`,
@@ -139,7 +139,7 @@ function extractInfoFunctions(html) {
     } else {
       result.push({
         name,
-        slug: name.toLowerCase().replace(/\./g, '-') + '-function-dax'
+        slug: name.toLowerCase().replace(/\./g, "-") + "-function-dax"
       })
     }
   }
@@ -152,17 +152,17 @@ function extractInfoFunctions(html) {
  * Keys are uppercase function names.
  */
 const SIGNATURE_OVERRIDES = {
-  'INFO.VIEW.TABLES': {raw: 'INFO.VIEW.TABLES()', snippet: 'INFO.VIEW.TABLES()', parameters: []},
-  'INFO.VIEW.MEASURES': {raw: 'INFO.VIEW.MEASURES()', snippet: 'INFO.VIEW.MEASURES()', parameters: []},
-  'INFO.VIEW.COLUMNS': {raw: 'INFO.VIEW.COLUMNS()', snippet: 'INFO.VIEW.COLUMNS()', parameters: []},
-  'INFO.VIEW.RELATIONSHIPS': {raw: 'INFO.VIEW.RELATIONSHIPS()', snippet: 'INFO.VIEW.RELATIONSHIPS()', parameters: []},
+  "INFO.VIEW.TABLES": {raw: "INFO.VIEW.TABLES()", snippet: "INFO.VIEW.TABLES()", parameters: []},
+  "INFO.VIEW.MEASURES": {raw: "INFO.VIEW.MEASURES()", snippet: "INFO.VIEW.MEASURES()", parameters: []},
+  "INFO.VIEW.COLUMNS": {raw: "INFO.VIEW.COLUMNS()", snippet: "INFO.VIEW.COLUMNS()", parameters: []},
+  "INFO.VIEW.RELATIONSHIPS": {raw: "INFO.VIEW.RELATIONSHIPS()", snippet: "INFO.VIEW.RELATIONSHIPS()", parameters: []}
 }
 
 async function main() {
-  console.log('=== DAX Signature Extractor ===\n')
+  console.log("=== DAX Signature Extractor ===\n")
 
   // Step 1: Build function list from category pages
-  console.log('Step 1: Fetching category pages...')
+  console.log("Step 1: Fetching category pages...")
   const allFunctions = [] // {name, slug, category}
 
   for (const [category, page] of CATEGORIES) {
@@ -170,7 +170,7 @@ async function main() {
       const html = await fetchCached(`${BASE}/${page}`, `category-${page}.html`)
       const funcs = extractCategoryFunctions(html)
       for (const f of funcs) {
-        if (!allFunctions.some(af => af.name === f.name)) {
+        if (!allFunctions.some((af) => af.name === f.name)) {
           allFunctions.push({...f, category})
         }
       }
@@ -182,11 +182,11 @@ async function main() {
 
   // INFO.* functions from the dedicated page
   try {
-    const html = await fetchCached(`${BASE}/info-functions-dax`, 'category-info-functions-dax.html')
+    const html = await fetchCached(`${BASE}/info-functions-dax`, "category-info-functions-dax.html")
     const infoFuncs = extractInfoFunctions(html)
     for (const f of infoFuncs) {
-      if (!allFunctions.some(af => af.name === f.name)) {
-        allFunctions.push({...f, category: 'info'})
+      if (!allFunctions.some((af) => af.name === f.name)) {
+        allFunctions.push({...f, category: "info"})
       }
     }
     console.log(`  info: ${infoFuncs.length} functions`)
@@ -197,72 +197,74 @@ async function main() {
   console.log(`\nTotal functions: ${allFunctions.length}\n`)
 
   // Step 2: Fetch each function page and extract syntax (batched concurrency)
-  console.log('Step 2: Fetching function pages and extracting signatures...')
+  console.log("Step 2: Fetching function pages and extracting signatures...")
   const signatures = []
   const failures = []
   const CONCURRENCY = 6
 
   for (let batchStart = 0; batchStart < allFunctions.length; batchStart += CONCURRENCY) {
     const batch = allFunctions.slice(batchStart, batchStart + CONCURRENCY)
-    await Promise.all(batch.map(async (fn, idx) => {
-      const i = batchStart + idx
-      const progress = `[${i + 1}/${allFunctions.length}]`
-      try {
-        // Functions without a doc page use their manual override directly.
-        if (fn.noPage && SIGNATURE_OVERRIDES[fn.name]) {
-          const override = SIGNATURE_OVERRIDES[fn.name]
+    await Promise.all(
+      batch.map(async (fn, idx) => {
+        const i = batchStart + idx
+        const progress = `[${i + 1}/${allFunctions.length}]`
+        try {
+          // Functions without a doc page use their manual override directly.
+          if (fn.noPage && SIGNATURE_OVERRIDES[fn.name]) {
+            const override = SIGNATURE_OVERRIDES[fn.name]
+            signatures.push({
+              name: fn.name,
+              category: fn.category,
+              raw: override.raw,
+              snippet: override.snippet,
+              parameters: override.parameters
+            })
+            return
+          }
+
+          const html = await fetchCached(`${BASE}/${fn.slug}`, `fn-${fn.slug}.html`)
+
+          if (html.includes("notfound") || html.length < 5000) {
+            failures.push({name: fn.name, slug: fn.slug, reason: "404 or empty page"})
+            console.log(`  ${progress} ${fn.name}: 404`)
+            return
+          }
+
+          const rawSyntax = extractSyntax(html)
+          if (!rawSyntax) {
+            failures.push({name: fn.name, slug: fn.slug, reason: "no syntax block found"})
+            console.log(`  ${progress} ${fn.name}: no syntax block`)
+            return
+          }
+
+          const parsed = parseSignature(rawSyntax)
+          const snippet = signatureToSnippet(parsed)
+
           signatures.push({
             name: fn.name,
             category: fn.category,
-            raw: override.raw,
-            snippet: override.snippet,
-            parameters: override.parameters
+            raw: rawSyntax.replace(/\s+/g, " ").trim(),
+            snippet,
+            parameters: parsed.parameters.map((p) => ({
+              name: p.name,
+              optional: p.optional,
+              repeated: p.repeated,
+              alternatives: p.alternatives
+            }))
           })
-          return
+        } catch (e) {
+          failures.push({name: fn.name, slug: fn.slug, reason: e.message})
+          console.log(`  ${progress} ${fn.name}: ERROR ${e.message}`)
         }
-
-        const html = await fetchCached(`${BASE}/${fn.slug}`, `fn-${fn.slug}.html`)
-
-        if (html.includes('notfound') || html.length < 5000) {
-          failures.push({name: fn.name, slug: fn.slug, reason: '404 or empty page'})
-          console.log(`  ${progress} ${fn.name}: 404`)
-          return
-        }
-
-        const rawSyntax = extractSyntax(html)
-        if (!rawSyntax) {
-          failures.push({name: fn.name, slug: fn.slug, reason: 'no syntax block found'})
-          console.log(`  ${progress} ${fn.name}: no syntax block`)
-          return
-        }
-
-        const parsed = parseSignature(rawSyntax)
-        const snippet = signatureToSnippet(parsed)
-
-        signatures.push({
-          name: fn.name,
-          category: fn.category,
-          raw: rawSyntax.replace(/\s+/g, ' ').trim(),
-          snippet,
-          parameters: parsed.parameters.map(p => ({
-            name: p.name,
-            optional: p.optional,
-            repeated: p.repeated,
-            alternatives: p.alternatives
-          }))
-        })
-      } catch (e) {
-        failures.push({name: fn.name, slug: fn.slug, reason: e.message})
-        console.log(`  ${progress} ${fn.name}: ERROR ${e.message}`)
-      }
-    }))
+      })
+    )
   }
 
   console.log(`\nExtracted: ${signatures.length}/${allFunctions.length}`)
   console.log(`Failures: ${failures.length}`)
 
   // Step 3: Generate src/dax-signatures.ts
-  console.log('\nStep 3: Generating src/dax-signatures.ts...')
+  console.log("\nStep 3: Generating src/dax-signatures.ts...")
 
   const extractionDate = new Date().toISOString().slice(0, 10) // YYYY-MM-DD
 
@@ -316,15 +318,19 @@ export interface DaxSignatureInfo {
     byCategory.get(sig.category).push(sig)
   }
 
-  output += 'export const daxSignatures: readonly DaxSignatureInfo[] = [\n'
+  output += "export const daxSignatures: readonly DaxSignatureInfo[] = [\n"
   for (const [category, sigs] of byCategory) {
     output += `  // ── ${category} ──\n`
     for (const sig of sigs) {
-      const paramsStr = sig.parameters.length === 0
-        ? '[]'
-        : `[\n${sig.parameters.map(p =>
-            `      {name: ${JSON.stringify(p.name)}, optional: ${p.optional}, repeated: ${p.repeated}, alternatives: ${JSON.stringify(p.alternatives)}}`
-          ).join(',\n')}\n    ]`
+      const paramsStr =
+        sig.parameters.length === 0
+          ? "[]"
+          : `[\n${sig.parameters
+              .map(
+                (p) =>
+                  `      {name: ${JSON.stringify(p.name)}, optional: ${p.optional}, repeated: ${p.repeated}, alternatives: ${JSON.stringify(p.alternatives)}}`
+              )
+              .join(",\n")}\n    ]`
       output += `  {\n`
       output += `    name: ${JSON.stringify(sig.name)},\n`
       output += `    category: ${JSON.stringify(sig.category)},\n`
@@ -334,7 +340,7 @@ export interface DaxSignatureInfo {
       output += `  },\n`
     }
   }
-  output += ']\n\n'
+  output += "]\n\n"
 
   output += `/** Lookup map: lowercase function name → signature info. */\n`
   output += `export const daxSignatureIndex: ReadonlyMap<string, DaxSignatureInfo> = new Map(\n`
@@ -346,26 +352,26 @@ export interface DaxSignatureInfo {
   output += `  return daxSignatureIndex.get(name.toLowerCase())\n`
   output += `}\n`
 
-  const outPath = new URL('../src/dax-signatures.ts', import.meta.url).pathname
+  const outPath = new URL("../src/dax-signatures.ts", import.meta.url).pathname
   writeFileSync(outPath, output)
   console.log(`  Written: ${outPath}`)
   console.log(`  Signatures: ${signatures.length}`)
 
   // Report failures
   if (failures.length > 0) {
-    console.log('\n=== Failures (need manual review) ===')
+    console.log("\n=== Failures (need manual review) ===")
     for (const f of failures) {
       console.log(`  ${f.name} (${f.slug}): ${f.reason}`)
     }
 
     // Write failures to a file for tracking
-    const failPath = new URL('../scripts/signature-failures.json', import.meta.url).pathname
+    const failPath = new URL("../scripts/signature-failures.json", import.meta.url).pathname
     writeFileSync(failPath, JSON.stringify(failures, null, 2))
     console.log(`\n  Failure list written to: ${failPath}`)
   }
 }
 
-main().catch(e => {
-  console.error('Fatal:', e)
+main().catch((e) => {
+  console.error("Fatal:", e)
   process.exit(1)
 })

@@ -1,7 +1,10 @@
 import {describe, expect, it} from "vitest"
 import {
-  daxSignatures, daxSignatureIndex, getDaxSignature,
-  DAX_SIGNATURES_EXTRACTION_DATE, getSignatureExtractionDate
+  daxSignatures,
+  daxSignatureIndex,
+  getDaxSignature,
+  DAX_SIGNATURES_EXTRACTION_DATE,
+  getSignatureExtractionDate
 } from "../src/dax-signatures"
 import {daxFunctions} from "../src/dax-functions"
 
@@ -19,10 +22,10 @@ describe("extraction date", () => {
 
 describe("dax-signatures data module", () => {
   it("covers (nearly) all built-in functions", () => {
-    const functionNames = new Set(daxFunctions.map(f => f.name))
-    const signatureNames = new Set(daxSignatures.map(s => s.name))
+    const functionNames = new Set(daxFunctions.map((f) => f.name))
+    const signatureNames = new Set(daxSignatures.map((s) => s.name))
     // Every function should have a signature (INFO.VIEW.* were added manually)
-    const missing = [...functionNames].filter(n => !signatureNames.has(n))
+    const missing = [...functionNames].filter((n) => !signatureNames.has(n))
     expect(missing).toEqual([])
   })
 
@@ -76,9 +79,7 @@ describe("dax-signatures data module", () => {
   it("handles multi-line signatures (LOOKUPVALUE)", () => {
     const sig = getDaxSignature("LOOKUPVALUE")
     expect(sig).toBeDefined()
-    expect(sig!.snippet).toBe(
-      "LOOKUPVALUE(${result_columnName}, ${search_columnName}, ${search_value})"
-    )
+    expect(sig!.snippet).toBe("LOOKUPVALUE(${result_columnName}, ${search_columnName}, ${search_value})")
   })
 
   it("marks optional and repeated parameters correctly", () => {
@@ -90,10 +91,10 @@ describe("dax-signatures data module", () => {
     expect(params[1].optional).toBe(false)
     expect(params[2].optional).toBe(false)
     // The repeated value/result pair is optional + repeated
-    const repeatedValue = params.find(p => p.name === "value" && p.optional)
+    const repeatedValue = params.find((p) => p.name === "value" && p.optional)
     expect(repeatedValue?.repeated).toBe(true)
     // else is optional, not repeated
-    const elseParam = params.find(p => p.name === "else")
+    const elseParam = params.find((p) => p.name === "else")
     expect(elseParam?.optional).toBe(true)
     expect(elseParam?.repeated).toBe(false)
   })

@@ -28,21 +28,21 @@ describe("EditorView integration (jsdom)", () => {
       // Highlighting is applied during view update cycles; give the
       // view a few frames to settle.
       for (let i = 0; i < 20 && !view.dom.querySelector(".kw"); i++) {
-        await new Promise(resolve => setTimeout(resolve, 10))
+        await new Promise((resolve) => setTimeout(resolve, 10))
       }
       const text = view.dom.textContent || ""
       expect(text).toContain("EVALUATE")
-      const kw = [...view.dom.querySelectorAll(".kw")].map(e => e.textContent)
+      const kw = [...view.dom.querySelectorAll(".kw")].map((e) => e.textContent)
       expect(kw).toContain("EVALUATE")
-      const defkw = [...view.dom.querySelectorAll(".defkw")].map(e => e.textContent)
+      const defkw = [...view.dom.querySelectorAll(".defkw")].map((e) => e.textContent)
       expect(defkw).toContain("DEFINE")
       expect(defkw).toContain("MEASURE")
-      const fn = [...view.dom.querySelectorAll(".fn")].map(e => e.textContent)
+      const fn = [...view.dom.querySelectorAll(".fn")].map((e) => e.textContent)
       expect(fn).toContain("FILTER")
       expect(fn).toContain("SUM")
-      const prop = [...view.dom.querySelectorAll(".prop")].map(e => e.textContent)
+      const prop = [...view.dom.querySelectorAll(".prop")].map((e) => e.textContent)
       expect(prop).toContain("[Amount]")
-      const cmt = [...view.dom.querySelectorAll(".cmt")].map(e => e.textContent)
+      const cmt = [...view.dom.querySelectorAll(".cmt")].map((e) => e.textContent)
       expect(cmt).toContain("// c")
     } finally {
       view.destroy()

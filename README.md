@@ -76,6 +76,9 @@ npm run generate   # compile src/syntax.grammar to src/parser.ts (+ parser.terms
 npm run build      # generate + bundle dist/ (ESM, CJS, d.ts) with rollup
 npm test           # build + run the vitest suite
 npm run typecheck  # tsc --noEmit on src/
+npm run lint       # ESLint checks
+npm run format     # check formatting with Prettier
+npm run format:write # apply Prettier formatting
 npm run demo:dev   # serve the demo site (http://localhost:5173)
 npm run demo:build # build the demo site to demo/dist/
 ```
