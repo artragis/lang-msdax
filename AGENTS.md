@@ -9,7 +9,7 @@ built on a Lezer grammar.
 Current scope: **syntax highlighting** (+ folding and indentation for delimited constructs) and **autocompletion of built-in DAX functions**.
 
 
-- Node 22 (see `.nvmrc`), TypeScript ~5.9, ESM package (`"type": "module"`).
+- Node 22 (see `.nvmrc`), TypeScript 7 via `@typescript/native` (`tsc`), with `@typescript/typescript6` as the compatibility API for `@rollup/plugin-typescript` and `typescript-eslint`, ESM package (`"type": "module"`).
 - Public repository: https://github.com/artragis/lang-msdax — demo deployed to GitHub Pages on every push to `main`.
 
 ## Commands

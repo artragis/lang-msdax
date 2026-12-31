@@ -83,6 +83,8 @@ npm run demo:dev   # serve the demo site (http://localhost:5173)
 npm run demo:build # build the demo site to demo/dist/
 ```
 
+TypeScript 7 is run through `@typescript/native` (`tsc`). The `typescript` dependency is aliased to `@typescript/typescript6` because `@rollup/plugin-typescript` and `typescript-eslint` still require the TypeScript 6 JavaScript API; `tsc6` remains available for that compatibility compiler.
+
 ### Project layout
 
 ```
