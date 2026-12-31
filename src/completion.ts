@@ -1,11 +1,12 @@
 import {
   Completion, CompletionContext, CompletionResult, CompletionSection,
-  CompletionSource, ifNotIn, pickedCompletion
+  CompletionSource, ifNotIn, pickedCompletion, snippet
 } from "@codemirror/autocomplete"
 import type {EditorView} from "@codemirror/view"
 import {
   DaxFunctionCategory, daxCategoryLabels, daxFunctions
 } from "./dax-functions"
+import {getDaxSignature} from "./dax-signatures"
 
 // Syntax nodes inside which function-name completion must not fire:
 // string literals, comments, bracketed column/measure references,
@@ -29,10 +30,12 @@ const sections = Object.fromEntries(
   )
 ) as Record<DaxFunctionCategory, CompletionSection>
 
-// Insert the function name followed by a pair of parentheses, with the
-// cursor placed between them. When the user has already typed the
-// opening parenthesis, only the name is inserted to avoid a duplicate.
-function applyFunction(view: EditorView, completion: Completion, from: number, to: number): void {
+// Fallback apply for functions without a known signature: insert the name
+// followed by a pair of parentheses, cursor placed between them.
+// This is especially usefull when the user wants to use User Defined Functions
+// (https://learn.microsoft.com/en-us/dax/best-practices/dax-user-defined-functions)
+// When the user has already typed the opening parenthesis, only the name is inserted.
+function applyPlainParens(view: EditorView, completion: Completion, from: number, to: number): void {
   const name = completion.label
   const nextChar = view.state.sliceDoc(to, to + 1)
   const hasOpenParen = nextChar === "("
@@ -45,27 +48,63 @@ function applyFunction(view: EditorView, completion: Completion, from: number, t
   })
 }
 
+/**
+ * Build an apply function for a function completion. When a signature is
+ * known, the apply inserts a snippet with navigable placeholders for the
+ * required parameters (e.g. "SUM(${column})"). Any opening parenthesis
+ * already typed by the user is consumed to avoid duplication.
+ *
+ * When no signature is available, falls back to plain "NAME()" insertion.
+ */
+function buildApply(name: string): Completion["apply"] {
+  const sig = getDaxSignature(name)
+  if (!sig) return applyPlainParens
+
+  const snippetApply = snippet(sig.snippet)
+  return (view: EditorView, completion: Completion, from: number, to: number) => {
+    let effectiveTo = to
+    // Consume an already-typed opening parenthesis (and its closing match)
+    // so the snippet's own parens don't duplicate them.
+    if (view.state.sliceDoc(effectiveTo, effectiveTo + 1) === "(") {
+      effectiveTo++
+      if (view.state.sliceDoc(effectiveTo, effectiveTo + 1) === ")") {
+        effectiveTo++
+      }
+    }
+    snippetApply(view, completion, from, effectiveTo)
+  }
+}
+
 // Pre-built completion options: one per built-in function, grouped into
 // per-category sections. Built once at module load since the data is static.
-const functionOptions: readonly Completion[] = daxFunctions.map(fn => ({
-  label: fn.name,
-  type: "function",
-  section: sections[fn.category],
-  apply: applyFunction
-}))
+// The `detail` shows the documented signature when available.
+const functionOptions: readonly Completion[] = daxFunctions.map(fn => {
+  const daxSignature = getDaxSignature(fn.name)
+  return {
+    label: fn.name,
+    type: "function",
+    section: sections[fn.category],
+    detail: daxSignature?.raw,
+    apply: buildApply(fn.name)
+  }
+})
 
+/**
+ * Actual auto comple function, assumes the current identifier is a keyword or a function.
+ * @param context the completion context as per codemirror API
+ */
 function completeDaxFunctions(context: CompletionContext): CompletionResult | null {
   // DAX identifiers may contain dots (INFO.COLUMNS, BETA.DIST, STDEV.P...),
   // so the match pattern includes them.
-  const word = context.matchBefore(/[A-Za-z_][A-Za-z0-9_.]*/)
-  if (!word) {
+  const potentialDotedIdentifier = context.matchBefore(/[A-Za-z_][A-Za-z0-9_.]*/)
+  if (!potentialDotedIdentifier) {
     // No identifier character before the cursor: only fire on explicit
     // invocation (Ctrl+Space), completing at the cursor position.
     if (!context.explicit) return null
     return {from: context.pos, options: functionOptions}
   }
   return {
-    from: word.from,
+    from: potentialDotedIdentifier.from,
     options: functionOptions
   }
 }

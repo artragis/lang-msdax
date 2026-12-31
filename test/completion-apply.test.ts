@@ -2,67 +2,74 @@
 // @vitest-environment-options {"pretendToBeVisual": true}
 import {describe, expect, it} from "vitest"
 import {EditorView, basicSetup} from "codemirror"
-import {CompletionContext, CompletionResult, pickedCompletion} from "@codemirror/autocomplete"
+import {CompletionContext} from "@codemirror/autocomplete"
 import {MsDaxLanguage, daxFunctionCompletion} from "../src/index"
 
-// Test the `apply` behavior of function completions in a real EditorView:
-// selecting a completion must insert NAME() with the cursor between the
-function applyAutoCompletion(view: EditorView) {
-  const ctx = new CompletionContext(view.state, 12, false)
-  const result = daxFunctionCompletion(ctx) as CompletionResult
-  expect(result).not.toBeNull()
-  const sumOption = result!.options.find(o => o.label === "SUM")!
-  const applyFn = sumOption.apply as (
-      view: EditorView, completion: any, from: number, to: number
-  ) => void
-  return {result, sumOption, applyFn};
-}
-
-// parentheses, unless the opening parenthesis was already typed.
-describe("completion apply behavior (jsdom)", () => {
+// Test the snippet-based `apply` behavior of function completions in a real
+// EditorView: accepting a completion inserts a snippet with navigable
+// placeholders for required parameters (e.g. SUM(${column})), consuming any
+// already-typed parentheses to avoid duplication.
+describe("completion apply behavior — snippets (jsdom)", () => {
   function setup(doc: string, cursorPos: number) {
-    const view = new EditorView({
+    return new EditorView({
       parent: document.body,
       doc,
       extensions: [basicSetup, MsDaxLanguage],
       selection: {anchor: cursorPos}
     })
-    return view
   }
 
-  it("inserts NAME() with cursor between parentheses", () => {
+  function getOption(view: EditorView, pos: number, label: string) {
+    const ctx = new CompletionContext(view.state, pos, false)
+    const result = daxFunctionCompletion(ctx)
+    expect(result).not.toBeNull()
+    const option = result!.options.find(o => o.label === label)
+    expect(option).toBeDefined()
+    return {option: option!, from: result!.from}
+  }
+
+  function selectedText(view: EditorView): string {
+    const sel = view.state.selection.main
+    return view.state.sliceDoc(sel.from, sel.to)
+  }
+
+  it("inserts a snippet with the required parameter as a selected placeholder", () => {
     const view = setup("EVALUATE SU", 11)
     try {
-      const ctx = new CompletionContext(view.state, 11, false)
-      const result = daxFunctionCompletion(ctx) as CompletionResult
-      expect(result).not.toBeNull()
-      const sumOption = result!.options.find(o => o.label === "SUM")!
-      expect(sumOption.apply).toBeDefined()
-      // Simulate accepting the completion: replace [from, to) range.
-      const applyFn = sumOption.apply as (
-        view: EditorView, completion: any, from: number, to: number
-      ) => void
-      applyFn(view, sumOption, result!.from, 11)
-      expect(view.state.doc.toString()).toBe("EVALUATE SUM()")
-      expect(view.state.selection.main.anchor).toBe(13) // between ( and )
+      const {option, from} = getOption(view, 11, "SUM")
+      expect(option.detail).toBe("SUM(<column>)")
+      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      applyFn(view, option, from, 11)
+      expect(view.state.doc.toString()).toBe("EVALUATE SUM(column)")
+      // The placeholder "column" is selected, ready to be typed over.
+      expect(selectedText(view)).toBe("column")
     } finally {
       view.destroy()
     }
   })
 
-  it("does not duplicate the parenthesis when already typed", () => {
-    const view = setup("EVALUATE SUM(", 13)
+  it("consumes an already-typed opening parenthesis", () => {
+    const view = setup("EVALUATE SUM(", 12)
     try {
-      // Cursor is after "SUM(" — matchBefore finds "SUM" before the "(".
-      // Actually the cursor is after "(", so matchBefore returns null.
-      // Let's place the cursor right after "SUM" but before "(".
-      view.dispatch({selection: {anchor: 12}})
-      const {result, sumOption, applyFn} = applyAutoCompletion(view);
-      // The range to replace is "SUM" (from=9, to=12), and the next char
-      // after `to` is "(", so only the name should be inserted.
-      applyFn(view, sumOption, result!.from, 12)
-      expect(view.state.doc.toString()).toBe("EVALUATE SUM(")
-      expect(view.state.selection.main.anchor).toBe(12)
+      const {option, from} = getOption(view, 12, "SUM")
+      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      applyFn(view, option, from, 12)
+      // The existing "(" is consumed; the snippet provides its own parens.
+      expect(view.state.doc.toString()).toBe("EVALUATE SUM(column)")
+      expect(selectedText(view)).toBe("column")
+    } finally {
+      view.destroy()
+    }
+  })
+
+  it("consumes an already-typed parenthesis pair", () => {
+    const view = setup("EVALUATE SUM()", 12)
+    try {
+      const {option, from} = getOption(view, 12, "SUM")
+      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      applyFn(view, option, from, 12)
+      expect(view.state.doc.toString()).toBe("EVALUATE SUM(column)")
+      expect(selectedText(view)).toBe("column")
     } finally {
       view.destroy()
     }
@@ -71,36 +78,80 @@ describe("completion apply behavior (jsdom)", () => {
   it("completes a lowercase partial name to the uppercase canonical form", () => {
     const view = setup("EVALUATE sum", 12)
     try {
-      const ctx = new CompletionContext(view.state, 12, false)
-      const result = daxFunctionCompletion(ctx) as CompletionResult
-      expect(result).not.toBeNull()
-      const sumOption = result!.options.find(o => o.label === "SUM")!
-      const applyFn = sumOption.apply as (
-        view: EditorView, completion: any, from: number, to: number
-      ) => void
-      applyFn(view, sumOption, result!.from, 12)
-      expect(view.state.doc.toString()).toBe("EVALUATE SUM()")
-      // Cursor between ( and ): "EVALUATE SUM(|)"
+      const {option, from} = getOption(view, 12, "SUM")
+      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      applyFn(view, option, from, 12)
+      expect(view.state.doc.toString()).toBe("EVALUATE SUM(column)")
+      expect(selectedText(view)).toBe("column")
+    } finally {
+      view.destroy()
+    }
+  })
+
+  it("inserts multiple placeholders for multi-parameter functions", () => {
+    const view = setup("EVALUATE FILT", 13)
+    try {
+      const {option, from} = getOption(view, 13, "FILTER")
+      expect(option.detail).toBe("FILTER(<table>,<filter>)")
+      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      applyFn(view, option, from, 13)
+      expect(view.state.doc.toString()).toBe("EVALUATE FILTER(table, filter)")
+      // First placeholder is selected; Tab would move to "filter".
+      expect(selectedText(view)).toBe("table")
+    } finally {
+      view.destroy()
+    }
+  })
+
+  it("inserts only required parameters (IF omits the optional third)", () => {
+    const view = setup("EVALUATE I", 10)
+    try {
+      const {option, from} = getOption(view, 10, "IF")
+      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      applyFn(view, option, from, 10)
+      expect(view.state.doc.toString()).toBe("EVALUATE IF(logical_test, value_if_true)")
+      expect(selectedText(view)).toBe("logical_test")
+    } finally {
+      view.destroy()
+    }
+  })
+
+  it("inserts plain parens for functions with no required parameters", () => {
+    const view = setup("EVALUATE P", 10)
+    try {
+      const {option, from} = getOption(view, 10, "PI")
+      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      applyFn(view, option, from, 10)
+      expect(view.state.doc.toString()).toBe("EVALUATE PI()")
+      // Cursor after the closing paren (no placeholder to select).
       expect(view.state.selection.main.anchor).toBe(13)
     } finally {
       view.destroy()
     }
   })
 
-  it("completes dotted INFO function names", () => {
+  it("completes dotted INFO function names with their snippet", () => {
     const doc = "EVALUATE INFO.COL"
     const view = setup(doc, doc.length)
     try {
-      const ctx = new CompletionContext(view.state, doc.length, false)
-      const result = daxFunctionCompletion(ctx) as CompletionResult
-      expect(result).not.toBeNull()
-      expect(result!.from).toBe(9) // start of "INFO.COL"
-      const infoOption = result!.options.find(o => o.label === "INFO.COLUMNS")!
-      const applyFn = infoOption.apply as (
-        view: EditorView, completion: any, from: number, to: number
-      ) => void
-      applyFn(view, infoOption, result!.from, doc.length)
+      const {option, from} = getOption(view, doc.length, "INFO.COLUMNS")
+      expect(from).toBe(9)
+      const applyFn = option.apply as (v: EditorView, c: any, f: number, t: number) => void
+      applyFn(view, option, from, doc.length)
+      // INFO.COLUMNS has only optional params → plain parens.
       expect(view.state.doc.toString()).toBe("EVALUATE INFO.COLUMNS()")
+    } finally {
+      view.destroy()
+    }
+  })
+
+  it("shows the documented signature as completion detail", () => {
+    const view = setup("EVALUATE SU", 11)
+    try {
+      const {option} = getOption(view, 11, "SUM")
+      expect(option.detail).toBe("SUM(<column>)")
+      const {option: calcOption} = getOption(view, 11, "CALCULATE")
+      expect(calcOption.detail).toBe("CALCULATE(<expression>[, <filter1> [, <filter2> [, …]]])")
     } finally {
       view.destroy()
     }

@@ -60,3 +60,8 @@ export {
   lookupDaxFunction
 } from "./dax-functions"
 export type {DaxFunctionInfo, DaxFunctionCategory} from "./dax-functions"
+export {
+  daxSignatures, daxSignatureIndex, getDaxSignature,
+  DAX_SIGNATURES_EXTRACTION_DATE, getSignatureExtractionDate
+} from "./dax-signatures"
+export type {DaxSignatureInfo, DaxParameterInfo} from "./dax-signatures"
